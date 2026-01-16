@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Panel de Subida - Fakemon API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .stats {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .upload-form {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        input[type="file"] {
+            padding: 10px;
+            margin: 10px 0;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .fakemon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .fakemon-item {
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+        .fakemon-item img {
+            max-width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4CAF50;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📤 Panel de Subida de Fakemon</h1>
+        
+        <div class="stats">
+            <strong>📊 Estadísticas:</strong>
+            <p>• Total de Fakemon: {{ fakemon_list|length }}</p>
+            <p>• Extensión requerida: .png</p>
+            <p>• Tamaño recomendado: 96x96 px</p>
+        </div>
+        
+        <div class="upload-form">
+            <h2>⬆️ Subir nuevo Fakemon</h2>
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".png" required>
+                <br>
+                <button type="submit">Subir Fakemon</button>
+            </form>
+        </div>
+        
+        <h2>📁 Fakemon existentes ({{ fakemon_list|length }})</h2>
+        <div class="fakemon-grid">
+            {% for fakemon in fakemon_list %}
+            <div class="fakemon-item">
+                <img src="/get_fakemon/{{ fakemon }}" 
+                     alt="{{ fakemon }}"
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IiNFRUVFRUUiLz48dGV4dCB4PSI0OCIgeT0iNTIiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5PIElNRzwvdGV4dD48L3N2Zz4='">
+                <p>{{ fakemon }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <a href="/" class="back-link">↩️ Volver al inicio</a>
+    </div>
+</body>
+</html>

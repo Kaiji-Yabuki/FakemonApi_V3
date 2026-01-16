@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background-color: transparent; 
+            font-family: Arial, sans-serif;
+        }
+        
+        .info {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            color: white;
+            background: rgba(0,0,0,0.7);
+            padding: 5px;
+            font-size: 12px;
+            border-radius: 3px;
+            z-index: 100;
+        }
+        
+        .fakemon {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+            object-fit: contain;
+            border: 2px solid transparent;
+            transition: border 0.3s;
+        }
+        
+        .fakemon:hover {
+            border: 2px solid yellow;
+        }
+        
+        /* Posiciones iniciales - ajustables arrastrando */
+        #fakemon1 { top: 50px; left: 50px; }
+        #fakemon2 { top: 50px; left: 160px; }
+        #fakemon3 { top: 50px; left: 270px; }
+        #fakemon4 { top: 50px; left: 380px; }
+        #fakemon5 { top: 50px; left: 490px; }
+        #fakemon6 { top: 50px; left: 600px; }
+    </style>
+</head>
+<body>
+    <!-- Mensaje informativo (opcional, quítalo después de verificar) -->
+    <div class="info" id="status">Cargando 6 Fakemon...</div>
+    
+    <!-- TODOS los 6 sprites deben estar aquí -->
+    <img id="fakemon1" class="fakemon" src="./slots/slot_1.png" onerror="spriteError(1)">
+    <img id="fakemon2" class="fakemon" src="./slots/slot_2.png" onerror="spriteError(2)">
+    <img id="fakemon3" class="fakemon" src="./slots/slot_3.png" onerror="spriteError(3)">
+    <img id="fakemon4" class="fakemon" src="./slots/slot_4.png" onerror="spriteError(4)">
+    <img id="fakemon5" class="fakemon" src="./slots/slot_5.png" onerror="spriteError(5)">
+    <img id="fakemon6" class="fakemon" src="./slots/slot_6.png" onerror="spriteError(6)">
+
+    <script>
+        let loadedSprites = 0;
+        const totalSprites = 6;
+        
+        function spriteError(slotNumber) {
+            console.error(`❌ Sprite ${slotNumber} no encontrado o error al cargar`);
+            document.getElementById('status').innerHTML = 
+                `ERROR: Sprite ${slotNumber} no cargado (${loadedSprites}/${totalSprites} cargados)`;
+        }
+        
+        function spriteLoaded(slotNumber) {
+            loadedSprites++;
+            console.log(`✅ Sprite ${slotNumber} cargado (${loadedSprites}/${totalSprites})`);
+            
+            if (loadedSprites === totalSprites) {
+                document.getElementById('status').innerHTML = 
+                    `✅ Todos los sprites cargados (${loadedSprites}/${totalSprites})`;
+                setTimeout(() => {
+                    document.getElementById('status').style.display = 'none';
+                }, 3000);
+            } else {
+                document.getElementById('status').innerHTML = 
+                    `Cargando... ${loadedSprites}/${totalSprites}`;
+            }
+        }
+        
+        // Contar sprites cargados
+        document.querySelectorAll('.fakemon').forEach(img => {
+            img.onload = function() {
+                spriteLoaded(this.id.replace('fakemon', ''));
+            };
+        });
+        
+        // Cargar posiciones
+        fetch('./positions.json')
+            .then(response => response.json())
+            .then(positions => {
+                for (let i = 1; i <= 6; i++) {
+                    const img = document.getElementById(`fakemon${i}`);
+                    if (img && positions[`fakemon${i}`]) {
+                        img.style.left = positions[`fakemon${i}`].x + 'px';
+                        img.style.top = positions[`fakemon${i}`].y + 'px';
+                    }
+                }
+            })
+            .catch(error => console.log("Usando posiciones por defecto"));
+        
+        // Actualizar imágenes cada segundo
+        for (let i = 1; i <= 6; i++) {
+            const img = document.getElementById(`fakemon${i}`);
+            setInterval(() => {
+                img.src = `./slots/slot_${i}.png?t=${Date.now()}`;
+            }, 1000);
+        }
+        
+        // Sistema de arrastre
+        let draggedElement = null;
+        let offsetX = 0, offsetY = 0;
+        
+        document.querySelectorAll('.fakemon').forEach(img => {
+            img.addEventListener('mousedown', startDrag);
+            img.addEventListener('touchstart', startDragTouch);
+        });
+        
+        function startDrag(e) {
+            draggedElement = this;
+            offsetX = e.clientX - this.getBoundingClientRect().left;
+            offsetY = e.clientY - this.getBoundingClientRect().top;
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+        
+        function startDragTouch(e) {
+            e.preventDefault();
+            draggedElement = this;
+            const touch = e.touches[0];
+            offsetX = touch.clientX - this.getBoundingClientRect().left;
+            offsetY = touch.clientY - this.getBoundingClientRect().top;
+            document.addEventListener('touchmove', onDragTouch);
+            document.addEventListener('touchend', stopDrag);
+        }
+        
+        function onDrag(e) {
+            if (!draggedElement) return;
+            draggedElement.style.left = (e.clientX - offsetX) + 'px';
+            draggedElement.style.top = (e.clientY - offsetY) + 'px';
+        }
+        
+        function onDragTouch(e) {
+            if (!draggedElement || !e.touches[0]) return;
+            const touch = e.touches[0];
+            draggedElement.style.left = (touch.clientX - offsetX) + 'px';
+            draggedElement.style.top = (touch.clientY - offsetY) + 'px';
+        }
+        
+        function stopDrag() {
+            draggedElement = null;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('touchmove', onDragTouch);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+    </script>
+</body>
+</html>

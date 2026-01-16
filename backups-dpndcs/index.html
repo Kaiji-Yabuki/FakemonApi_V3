@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: transparent; }
+        .fakemon {
+            position: absolute;
+            width: 100px;
+            image-rendering: pixelated; /* ¡Importante para sprites! */
+        }
+        /* Posiciones iniciales (ajústalas en OBS después) */
+        #fakemon1 { top: 50px; left: 50px; }
+        #fakemon2 { top: 50px; left: 160px; }
+        /* Añade hasta fakemon6 */
+    </style>
+</head>
+<body>
+    <!-- 6 imágenes dinámicas -->
+    <img id="fakemon1" class="fakemon" src="./slots/slot_1.png">
+    <img id="fakemon2" class="fakemon" src="./slots/slot_2.png">
+    <!-- Añade hasta fakemon6 -->
+
+    <script>
+        // Actualiza solo si cambian los archivos (ultraligero)
+        const fakemons = [1, 2, 3, 4, 5, 6];
+        fakemons.forEach(i => {
+            const img = document.getElementById(`fakemon${i}`);
+            setInterval(() => {
+                img.src = `./slots/slot_${i}.png?t=${Date.now()}`;
+            }, 1000); // Refresco cada 1 segundo
+        });
+    </script>
+</body>
+</html>

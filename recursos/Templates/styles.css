@@ -1,0 +1,30 @@
+/* Estilos adicionales para el panel si se necesitan */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fakemon-item {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.fakemon-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+button {
+    transition: background 0.3s, transform 0.1s;
+}
+
+button:active {
+    transform: scale(0.98);
+}
